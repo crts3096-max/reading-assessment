@@ -1,3 +1,633 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>One-Minute Reading Assessment</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef5fa;
+  margin: 0;
+  padding: 20px;
+  color: #17324d;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #0001;
+}
+
+h1, h2 {
+  color: #17365d;
+}
+
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  padding: 12px 20px;
+  margin: 8px 5px 8px 0;
+  background: #0873b9;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #a6b9c6;
+  cursor: not-allowed;
+}
+
+.passage {
+  background: #f1f8fc;
+  padding: 20px;
+  border-left: 5px solid #0873b9;
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+.timer {
+  text-align: center;
+  font-size: 50px;
+  font-weight: bold;
+  color: #078298;
+}
+
+.question {
+  background: #f7f9fc;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 10px;
+}
+
+.question label {
+  display: block;
+  margin: 8px 0;
+}
+
+.result {
+  background: #e8f6ed;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+  white-space: pre-line;
+}
+
+#status {
+  color: #245c80;
+}
+
+@media(max-width: 500px) {
+  .container {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📖 Automated Oral Reading Assessment</h1>
+
+<p>Grade 7 and Grade 8 English</p>
+
+<label for="learner">Learner ID:</label>
+<input type="text" id="learner" placeholder="Enter Learner ID">
+
+<label for="passageSelect">Select Reading Passage:</label>
+<select id="passageSelect" onchange="showPassage()">
+  <option value="0">Grade 7 - The School Garden</option>
+  <option value="1">Grade 8 - Keeping Rivers Clean</option>
+</select>
+
+<h2 id="passageTitle"></h2>
+
+<div class="passage" id="passageText"></div>
+
+<h2>⏱️ One-Minute Reading Timer</h2>
+
+<div class="timer" id="timer">01:00</div>
+
+<button id="startBtn" onclick="startReading()">
+🎤 Start Reading
+</button>
+
+<button id="stopBtn" onclick="stopReading()" disabled>
+■ Finish Early
+</button>
+
+<p id="status">Ready to read.</p>
+
+<div id="readingResult" class="result" hidden></div>
+
+<hr>
+
+<h2>📝 Reading Comprehension</h2>
+
+<p>Answer the three questions below.</p>
+
+<div id="questions"></div>
+
+<button onclick="checkAnswers()">
+Submit Answers
+</button>
+
+<div id="comprehensionResult" class="result" hidden></div>
+
+<button id="downloadBtn" onclick="downloadResults()" disabled>
+Download Results
+</button>
+
+<p><small>
+Reading scores are estimates based on browser speech recognition.
+This version does not yet save results automatically to Google Sheets.
+</small></p>
+
+</div>
+
+<script>
+
+// READING PASSAGES AND QUESTIONS
+
+const passages = [
+  {
+    grade: 7,
+    title: "The School Garden",
+
+    text:
+      "Our class grows vegetables in a small school garden. " +
+      "Every morning, we water the plants and remove weeds. " +
+      "The learners work together to keep the garden clean and healthy.",
+
+    questions: [
+      {
+        level: "Easy",
+        question: "What does the class grow?",
+        choices: ["Vegetables", "Clothes", "Toys", "Books"],
+        answer: 0
+      },
+      {
+        level: "Average",
+        question: "Why do learners water the plants?",
+        choices: [
+          "To make them dry",
+          "To help them grow",
+          "To remove them",
+          "To hide them"
+        ],
+        answer: 1
+      },
+      {
+        level: "Difficult",
+        question: "Which action best applies the lesson?",
+        choices: [
+          "Avoiding group work",
+          "Leaving litter",
+          "Caring for a shared garden",
+          "Ignoring the plants"
+        ],
+        answer: 2
+      }
+    ]
+  },
+
+  {
+    grade: 8,
+    title: "Keeping Rivers Clean",
+
+    text:
+      "Our community organized a cleanup near the river. " +
+      "Volunteers collected plastic bottles and separated " +
+      "recyclable materials. They learned that keeping waterways " +
+      "clean requires cooperation and responsible habits every day.",
+
+    questions: [
+      {
+        level: "Easy",
+        question: "Where did the cleanup take place?",
+        choices: [
+          "Near the river",
+          "Inside a mall",
+          "At a stadium",
+          "In a library"
+        ],
+        answer: 0
+      },
+      {
+        level: "Average",
+        question: "Why did volunteers separate recyclable materials?",
+        choices: [
+          "To create litter",
+          "To manage waste responsibly",
+          "To block the river",
+          "To avoid helping"
+        ],
+        answer: 1
+      },
+      {
+        level: "Difficult",
+        question: "Which plan would best continue their efforts?",
+        choices: [
+          "Dumping waste elsewhere",
+          "Stopping after one day",
+          "Ignoring litter",
+          "Organizing regular cleanups"
+        ],
+        answer: 3
+      }
+    ]
+  }
+];
+
+let recognition;
+let countdown;
+let seconds = 60;
+let reading = false;
+let finishing = false;
+let transcript = "";
+let readingResult = null;
+let comprehensionScore = null;
+let recognitionError = "";
+let startedAt = 0;
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function currentPassage() {
+  return passages[Number(
+    document.getElementById("passageSelect").value
+  )];
+}
+
+function showPassage() {
+  const passage = currentPassage();
+
+  document.getElementById("passageTitle").textContent =
+    passage.title;
+
+  document.getElementById("passageText").textContent =
+    passage.text;
+
+  const container = document.getElementById("questions");
+  container.innerHTML = "";
+
+  passage.questions.forEach((q, index) => {
+    const box = document.createElement("div");
+    box.className = "question";
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      `${index + 1}. ${q.level}: ${q.question}`;
+
+    box.appendChild(heading);
+
+    q.choices.forEach((choice, choiceIndex) => {
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+
+      radio.type = "radio";
+      radio.name = "question" + index;
+      radio.value = choiceIndex;
+      radio.style.width = "auto";
+
+      label.appendChild(radio);
+      label.appendChild(
+        document.createTextNode(
+          " " + "ABCD"[choiceIndex] + ". " + choice
+        )
+      );
+
+      box.appendChild(label);
+    });
+
+    container.appendChild(box);
+  });
+
+  readingResult = null;
+  comprehensionScore = null;
+
+  document.getElementById("readingResult").hidden = true;
+  document.getElementById("comprehensionResult").hidden = true;
+  document.getElementById("downloadBtn").disabled = true;
+}
+
+function validLearner() {
+  const id = document.getElementById("learner").value.trim();
+
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) {
+    alert("Please enter a valid Learner ID.");
+    return false;
+  }
+
+  return true;
+}
+
+function updateTimer() {
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(remaining).padStart(2, "0");
+}
+
+function startReading() {
+  if (!validLearner()) return;
+
+  if (!SpeechRecognition) {
+    alert("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  transcript = "";
+  recognitionError = "";
+  reading = true;
+  finishing = false;
+  seconds = 60;
+
+  updateTimer();
+
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("stopBtn").disabled = false;
+  document.getElementById("passageSelect").disabled = true;
+  document.getElementById("readingResult").hidden = true;
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = function(event) {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        transcript += event.results[i][0].transcript + " ";
+      }
+    }
+  };
+
+  recognition.onerror = function(event) {
+    if (event.error === "no-speech") {
+      document.getElementById("status").textContent =
+        "No speech detected yet. Please begin reading.";
+      return;
+    }
+
+    recognitionError = event.error;
+
+    document.getElementById("status").textContent =
+      "Microphone error: " + event.error;
+
+    stopReading();
+  };
+
+  recognition.onend = function() {
+    if (finishing) {
+      finishAssessment();
+    } else if (reading) {
+      try {
+        recognition.start();
+      } catch (error) {
+        recognitionError = error.message;
+        stopReading();
+      }
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    reading = false;
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = true;
+    document.getElementById("passageSelect").disabled = false;
+    document.getElementById("status").textContent = error.message;
+    return;
+  }
+
+  startedAt = Date.now();
+
+  document.getElementById("status").textContent =
+    "Recording started. Please read aloud.";
+
+  countdown = setInterval(() => {
+    seconds = Math.max(
+      0,
+      60 - Math.floor((Date.now() - startedAt) / 1000)
+    );
+
+    updateTimer();
+
+    if (seconds === 0) {
+      stopReading();
+    }
+  }, 200);
+}
+
+function stopReading() {
+  if (!reading || finishing) return;
+
+  finishing = true;
+  clearInterval(countdown);
+
+  document.getElementById("stopBtn").disabled = true;
+
+  try {
+    recognition.stop();
+  } catch (error) {
+    finishAssessment();
+  }
+
+  setTimeout(() => {
+    if (finishing) finishAssessment();
+  }, 2000);
+}
+
+function normalize(text) {
+  return text.toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function matchingWords(reference, spoken) {
+  const previous = new Array(spoken.length + 1).fill(0);
+
+  for (let i = 1; i <= reference.length; i++) {
+    const current = new Array(spoken.length + 1).fill(0);
+
+    for (let j = 1; j <= spoken.length; j++) {
+      current[j] = reference[i - 1] === spoken[j - 1]
+        ? previous[j - 1] + 1
+        : Math.max(previous[j], current[j - 1]);
+    }
+
+    for (let j = 0; j < previous.length; j++) {
+      previous[j] = current[j];
+    }
+  }
+
+  return previous[spoken.length];
+}
+
+function finishAssessment() {
+  if (!finishing) return;
+
+  finishing = false;
+  reading = false;
+
+  clearInterval(countdown);
+
+  document.getElementById("startBtn").disabled = false;
+  document.getElementById("stopBtn").disabled = true;
+  document.getElementById("passageSelect").disabled = false;
+
+  if (recognitionError || !transcript.trim()) {
+    document.getElementById("status").textContent =
+      recognitionError
+        ? "Recording failed: " + recognitionError
+        : "No speech detected. Please try again.";
+
+    return;
+  }
+
+  const passage = currentPassage();
+
+  const referenceWords = normalize(passage.text);
+  const spokenWords = normalize(transcript);
+
+  const correct = matchingWords(referenceWords, spokenWords);
+
+  const duration = Math.max(
+    1,
+    Math.min(60, Math.round((Date.now() - startedAt) / 1000))
+  );
+
+  const accuracy =
+    Math.round(correct / referenceWords.length * 1000) / 10;
+
+  const wcpm =
+    Math.round(correct * 60 / duration * 10) / 10;
+
+  readingResult = {
+    correct,
+    accuracy,
+    wcpm,
+    duration
+  };
+
+  const resultBox = document.getElementById("readingResult");
+
+  resultBox.hidden = false;
+
+  resultBox.textContent =
+    "Estimated Accuracy: " + accuracy + "%\n" +
+    "Estimated Correct Words: " + correct + "\n" +
+    "Estimated WCPM: " + wcpm + "\n" +
+    "Reading Duration: " + duration + " seconds";
+
+  document.getElementById("status").textContent =
+    "Reading complete. Answer the comprehension questions.";
+
+  document.getElementById("downloadBtn").disabled = false;
+}
+
+function checkAnswers() {
+  if (!validLearner()) return;
+
+  const passage = currentPassage();
+  let score = 0;
+
+  for (let i = 0; i < passage.questions.length; i++) {
+    const selected = document.querySelector(
+      'input[name="question' + i + '"]:checked'
+    );
+
+    if (!selected) {
+      alert("Please answer all three questions.");
+      return;
+    }
+
+    if (Number(selected.value) === passage.questions[i].answer) {
+      score++;
+    }
+  }
+
+  comprehensionScore = score;
+
+  const result = document.getElementById("comprehensionResult");
+
+  result.hidden = false;
+
+  result.textContent =
+    "Comprehension Score: " + score + "/3\n" +
+    "Percentage: " + Math.round(score / 3 * 100) + "%";
+
+  document.getElementById("downloadBtn").disabled = false;
+}
+
+function downloadResults() {
+  if (!validLearner()) return;
+
+  const id = document.getElementById("learner").value.trim();
+  const passage = currentPassage();
+
+  const values = [
+    id,
+    passage.title,
+    readingResult ? readingResult.accuracy : "",
+    readingResult ? readingResult.wcpm : "",
+    readingResult ? readingResult.duration : "",
+    comprehensionScore === null ? "" : comprehensionScore
+  ];
+
+  const headings = [
+    "Learner ID",
+    "Passage",
+    "Estimated Accuracy",
+    "Estimated WCPM",
+    "Reading Duration",
+    "Comprehension Score"
+  ];
+
+  const csv = [headings, values]
+    .map(row => row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(","))
+    .join("\r\n");
+
+  const blob = new Blob([csv], {type: "text/csv"});
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "reading-result-" + id + ".csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+showPassage();
+
+</script>
+</body>
+</html>
