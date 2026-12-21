@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One-Minute Reading Assessment</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#eef5fa;color:#17324d;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 22px #1232}h1{font-size:1.7rem;margin-top:0}label{display:block;margin:14px 0 6px}input[type=text],select{width:100%;padding:12px;border:1px solid #a9bdce;border-radius:8px;font-size:16px}button{background:#086ba7;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:16px;margin:10px 8px 6px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e5a938;outline-offset:2px}#passage{font-size:19px;line-height:1.8;padding:18px;background:#f2f8fc;border-left:4px solid #08869b}#clock{text-align:center;font-size:48px;font-weight:800;color:#087c93}#clock.warning{color:#bc3f2a}fieldset{border:1px solid #a9bdce;border-radius:9px;margin:15px 0}fieldset label{font-weight:400;padding:5px}input[type=radio]{margin-right:9px}#result,#quizResult{white-space:pre-wrap;background:#e9f7ef;border-radius:8px;padding:12px}#result[hidden]{display:none}#status{min-height:24px;color:#375772}small{color:#4e6476}#pronunciation[hidden]{display:none}.word-button{background:#fff1d5;color:#754600;border:1px solid #e0c38a;margin:5px;padding:8px 12px}@media(max-width:480px){main{padding:16px}h1{font-size:1.4rem}}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#eef5fa;color:#17324d;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 22px #1232}h1{font-size:1.7rem;margin-top:0}label{display:block;margin:14px 0 6px}input[type=text],select{width:100%;padding:12px;border:1px solid #a9bdce;border-radius:8px;font-size:16px}button{background:#086ba7;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:16px;margin:10px 8px 6px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e5a938;outline-offset:2px}#passage{font-size:19px;line-height:1.8;padding:18px;background:#f2f8fc;border-left:4px solid #08869b}#clock{text-align:center;font-size:48px;font-weight:800;color:#087c93}#clock.warning{color:#bc3f2a}fieldset{border:1px solid #a9bdce;border-radius:9px;margin:15px 0}fieldset label{font-weight:400;padding:5px}input[type=radio]{margin-right:9px}#result,#quizResult{white-space:pre-wrap;background:#e9f7ef;border-radius:8px;padding:12px}#result[hidden]{display:none}#status{min-height:24px;color:#375772}small{color:#4e6476}.word-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px}.correct-word{background:#d8f2df;color:#145b2c;border:1px solid #a4d9b2;border-radius:6px;padding:6px 10px}#pronunciation[hidden]{display:none}.word-button{background:#fff1d5;color:#754600;border:1px solid #e0c38a;margin:5px;padding:8px 12px}@media(max-width:480px){main{padding:16px}h1{font-size:1.4rem}}
 </style></head><body><main>
 <h1>📖 One-Minute Reading Assessment</h1><p>Grades 7–10 English. Read aloud for up to 60 seconds, then answer three comprehension questions.</p>
 <label for="learner">Learner ID</label><input id="learner" type="text" maxlength="40" placeholder="e.g. G7-001" autocomplete="off">
 <label for="selection">Choose a reading passage</label><select id="selection"></select><h2 id="title"></h2><div id="passage"></div><button type="button" id="listen">🔊 Listen to passage</button>
 <h2>⏱️ Reading Timer</h2><div id="clock" role="timer">01:00</div>
 <button id="start" type="button">🎤 Start reading</button><button id="stop" type="button" disabled>■ Finish early</button>
-<p id="status" aria-live="polite">Ready to read.</p><div id="result" hidden aria-live="polite"></div><section id="pronunciation" hidden><h2>🗣️ Words to Review</h2><p>Unmatched words are not confirmed mispronunciations. Click to hear each word.</p><div id="practiceWords"></div></section>
+<p id="status" aria-live="polite">Ready to read.</p><div id="result" hidden aria-live="polite"></div><section id="pronunciation" hidden>
+<h2>🗣️ Word-by-Word Reading Feedback</h2>
+<h3>✅ Words Matched Correctly</h3>
+<div id="correctWords" class="word-list"></div>
+<h3>🔊 Words to Practice</h3>
+<p>These words did not match the transcript. They may have been skipped or misrecognized, not necessarily mispronounced. Click each word to hear it.</p>
+<div id="practiceWords" class="word-list"></div>
+</section>
 <hr><h2>Reading Comprehension</h2><p>One Easy, one Average, and one Difficult question. No time limit.</p><div id="questions"></div><button id="quizSubmit" type="button">Submit answers</button><p id="quizResult" aria-live="polite"></p>
 <button id="download" type="button" disabled>Download my results (CSV)</button><button id="submitForm" type="button" disabled>📤 Submit Assessment to Teacher</button>
 <p><small>Results stay in this browser until downloaded. The submission button opens a prefilled Google Form; the learner must review and click Submit. Form results remain separate from the admin master until reviewed. Speech recognition is an estimate, not a phonetic pronunciation assessment, and may require a network connection.</small></p>
@@ -118,7 +125,11 @@ function align(reference, spoken) {
     else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
     else j++;
   }
-  return {correct: matched.size, review: reference.filter((_, k) => !matched.has(k))};
+  return {
+    correct: matched.size,
+    recognized: reference.filter((_, k) => matched.has(k)),
+    review: reference.filter((_, k) => !matched.has(k))
+  };
 }
 function speak(text, rate = 0.85) {
   if (!('speechSynthesis' in window)) { status('Text-to-speech is unavailable in this browser.'); return; }
@@ -127,18 +138,39 @@ function speak(text, rate = 0.85) {
   voice.lang = 'en-US'; voice.rate = rate;
   speechSynthesis.speak(voice);
 }
-function showPractice(words) {
-  $('practiceWords').replaceChildren();
-  if (!words.length) { $('practiceWords').textContent = 'All reference words matched the transcript.'; }
-  else words.forEach(word => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'word-button';
-    button.textContent = '🔊 ' + word;
-    button.addEventListener('click', () => speak(word, 0.75));
-    $('practiceWords').appendChild(button);
-  });
+function showPractice(feedback) {
+  const correctContainer = $('correctWords');
+  const practiceContainer = $('practiceWords');
+  correctContainer.replaceChildren();
+  practiceContainer.replaceChildren();
+
+  if (!feedback.recognized.length) {
+    correctContainer.textContent = 'No matching words were identified.';
+  } else {
+    feedback.recognized.forEach(word => {
+      const badge = document.createElement('span');
+      badge.className = 'correct-word';
+      badge.textContent = word;
+      correctContainer.appendChild(badge);
+    });
+  }
+
+  if (!feedback.review.length) {
+    practiceContainer.textContent = 'All reference words matched the transcript.';
+  } else {
+    feedback.review.forEach(word => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'word-button';
+      button.textContent = '🔊 ' + word;
+      button.setAttribute('aria-label', 'Listen to ' + word);
+      button.addEventListener('click', () => speak(word, 0.75));
+      practiceContainer.appendChild(button);
+    });
+  }
   $('pronunciation').hidden = false;
 }
+
 function clearTimer() { if (timer !== null) clearInterval(timer); timer = null; }
 function finishReading() {
   if (!recording || stopping) return;
@@ -169,12 +201,12 @@ function finalizeReading(whichSession) {
     learner: active.learner, passage: active.passage.id, grade: active.passage.grade,
     seconds: duration, referenceWords: reference.length, recognizedWords: spoken.length,
     correctWords: feedback.correct, accuracy, wcpm,
-    transcript: transcript.trim(), practiceWords: feedback.review
+    transcript: transcript.trim(), recognizedWordsList: feedback.recognized, practiceWords: feedback.review
   };
   $('result').hidden = false;
   $('result').textContent = 'Estimated accuracy: ' + accuracy + '%\nEstimated correct words: ' + feedback.correct +
     '\nEstimated WCPM: ' + wcpm + '\nReading duration: ' + duration + ' seconds\nWords to review: ' + feedback.review.length;
-  showPractice(feedback.review);
+  showPractice(feedback);
   refreshButtons();
   status('Reading complete. Answer the three comprehension questions.');
 }
