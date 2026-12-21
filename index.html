@@ -1,63 +1,296 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One-Minute Reading Assessment</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#eef5fa;color:#17324d;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 22px #1232}h1{font-size:1.7rem;margin-top:0}label{display:block;margin:14px 0 6px}input[type=text],select{width:100%;padding:12px;border:1px solid #a9bdce;border-radius:8px;font-size:16px}button{background:#086ba7;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:16px;margin:10px 8px 6px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e5a938;outline-offset:2px}#passage{font-size:19px;line-height:1.8;padding:18px;background:#f2f8fc;border-left:4px solid #08869b}#clock{text-align:center;font-size:48px;font-weight:800;color:#087c93}#clock.warning{color:#bc3f2a}fieldset{border:1px solid #a9bdce;border-radius:9px;margin:15px 0}fieldset label{font-weight:400;padding:5px}input[type=radio]{margin-right:9px}#result,#quizResult{white-space:pre-wrap;background:#e9f7ef;border-radius:8px;padding:12px}#result[hidden]{display:none}#status{min-height:24px;color:#375772}small{color:#4e6476}@media(max-width:480px){main{padding:16px}h1{font-size:1.4rem}}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#eef5fa;color:#17324d;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 22px #1232}h1{font-size:1.7rem;margin-top:0}label{display:block;margin:14px 0 6px}input[type=text],select{width:100%;padding:12px;border:1px solid #a9bdce;border-radius:8px;font-size:16px}button{background:#086ba7;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:16px;margin:10px 8px 6px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e5a938;outline-offset:2px}#passage{font-size:19px;line-height:1.8;padding:18px;background:#f2f8fc;border-left:4px solid #08869b}#clock{text-align:center;font-size:48px;font-weight:800;color:#087c93}#clock.warning{color:#bc3f2a}fieldset{border:1px solid #a9bdce;border-radius:9px;margin:15px 0}fieldset label{font-weight:400;padding:5px}input[type=radio]{margin-right:9px}#result,#quizResult{white-space:pre-wrap;background:#e9f7ef;border-radius:8px;padding:12px}#result[hidden]{display:none}#status{min-height:24px;color:#375772}small{color:#4e6476}#pronunciation[hidden]{display:none}.word-button{background:#fff1d5;color:#754600;border:1px solid #e0c38a;margin:5px;padding:8px 12px}@media(max-width:480px){main{padding:16px}h1{font-size:1.4rem}}
 </style></head><body><main>
-<h1>📖 One-Minute Reading Assessment</h1><p>Grade 7 and Grade 8 English. Read aloud for up to 60 seconds, then answer three comprehension questions.</p>
+<h1>📖 One-Minute Reading Assessment</h1><p>Grades 7–10 English. Read aloud for up to 60 seconds, then answer three comprehension questions.</p>
 <label for="learner">Learner ID</label><input id="learner" type="text" maxlength="40" placeholder="e.g. G7-001" autocomplete="off">
-<label for="selection">Choose a reading passage</label><select id="selection"></select><h2 id="title"></h2><div id="passage"></div>
+<label for="selection">Choose a reading passage</label><select id="selection"></select><h2 id="title"></h2><div id="passage"></div><button type="button" id="listen">🔊 Listen to passage</button>
 <h2>⏱️ Reading Timer</h2><div id="clock" role="timer">01:00</div>
 <button id="start" type="button">🎤 Start reading</button><button id="stop" type="button" disabled>■ Finish early</button>
-<p id="status" aria-live="polite">Ready to read.</p><div id="result" hidden aria-live="polite"></div>
+<p id="status" aria-live="polite">Ready to read.</p><div id="result" hidden aria-live="polite"></div><section id="pronunciation" hidden><h2>🗣️ Words to Review</h2><p>Unmatched words are not confirmed mispronunciations. Click to hear each word.</p><div id="practiceWords"></div></section>
 <hr><h2>Reading Comprehension</h2><p>One Easy, one Average, and one Difficult question. No time limit.</p><div id="questions"></div><button id="quizSubmit" type="button">Submit answers</button><p id="quizResult" aria-live="polite"></p>
 <button id="download" type="button" disabled>Download my results (CSV)</button><button id="submitForm" type="button" disabled>📤 Submit Assessment to Teacher</button>
 <p><small>Results stay in this browser until downloaded. The submission button opens a prefilled Google Form; the learner must review and click Submit. Form results remain separate from the admin master until reviewed. Speech recognition is an estimate, not a phonetic pronunciation assessment, and may require a network connection.</small></p>
 </main><script src="passages.js"></script>
 <script>
 'use strict';
-const DATA=passages;
-const $=id=>document.getElementById(id);const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,timer=null,started=0,reading=false,finishing=false,completed=false,transcript='',recError='',attempt=0,active=null,record=null;
-function status(t){$('status').textContent=t}
-function selected(){return DATA.find(p=>p.id===$('selection').value)}
-function learner(){let id=$('learner').value.trim();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)){status('Enter a learner ID using letters, numbers, hyphens or underscores.');return null}return id}
-function clock(s){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').classList.toggle('warning',s<=10)}
-function display(){record=null;$('download').disabled=true;updateSubmit();let p=selected();$('title').textContent=p.title;$('passage').textContent=p.text;$('questions').replaceChildren();$('quizResult').textContent='';p.questions.forEach((q,i)=>{let field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=q.level+' | Question '+(i+1);field.appendChild(legend);let text=document.createElement('p');text.textContent=q.question;field.appendChild(text);q.choices.forEach((o,j)=>{let label=document.createElement('label'),radio=document.createElement('input');radio.type='radio';radio.name='q'+i;radio.value=j;label.append(radio,document.createTextNode('ABCD'[j]+'. '+o));field.appendChild(label)});$('questions').appendChild(field)})}
-DATA.forEach(p=>{let o=document.createElement('option');o.value=p.id;o.textContent='Grade '+p.grade+' | '+p.level+' | '+p.title;$('selection').appendChild(o)});$('selection').addEventListener('change',display);display();
-function normalize(text){return String(text).toLowerCase().replace(/[^a-z0-9'\s]/g,' ').trim().split(/\s+/).filter(Boolean)}
-function matches(a,b){let previous=new Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let current=new Array(b.length+1).fill(0);for(let j=1;j<=b.length;j++)current[j]=a[i-1]===b[j-1]?previous[j-1]+1:Math.max(previous[j],current[j-1]);previous=current}return previous[b.length]}
-function controls(active){$('start').disabled=active;$('stop').disabled=!active;$('selection').disabled=active}
-function finish(){if(!reading||finishing)return;finishing=true;clearInterval(timer);$('stop').disabled=true;status('Finishing speech recognition...');try{rec.stop()}catch(e){complete()}setTimeout(()=>{if(finishing&&!completed)complete()},1800)}
-function complete(){if(completed||!finishing)return;completed=true;reading=false;finishing=false;clearInterval(timer);controls(false);let seconds=Math.min(60,Math.max(1,Math.round((Date.now()-started)/1000)));if(recError){status('Microphone error: '+recError+'. No reading score was recorded.');return}if(!transcript.trim()){status('No speech recognized. No reading score was recorded.');return}let reference=normalize(active.passage.text),spoken=normalize(transcript),correct=matches(reference,spoken);let accuracy=Math.round(correct/reference.length*1000)/10,wcpm=Math.round(correct*60/seconds*10)/10;record={learner:active.learner,passage:active.passage.id,grade:active.passage.grade,seconds,referenceWords:reference.length,recognizedWords:spoken.length,correctWords:correct,accuracy,wcpm,transcript:transcript.trim(),practiceWords:reference.filter(w=>!spoken.includes(w)),comprehension:''};$('result').hidden=false;$('result').textContent='Estimated accuracy: '+accuracy+'%\nEstimated correct words: '+correct+'\nEstimated WCPM: '+wcpm+'\nReading duration: '+seconds+' seconds';$('download').disabled=false;updateSubmit();status('Reading complete. Answer the comprehension questions.')}
-$('start').addEventListener('click',()=>{let id=learner();if(!id)return;if(!Recognition){status('Speech recognition is unavailable. Try desktop Chrome or another supported browser.');return}active={learner:id,passage:selected()};recError='';attempt=0;transcript='';completed=false;finishing=false;reading=true;record=null;$('download').disabled=true;updateSubmit();$('result').hidden=true;controls(true);rec=new Recognition();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)transcript+=e.results[i][0].transcript+' '};rec.onerror=e=>{if(finishing&&e.error==='aborted')return;if(e.error==='no-speech'){status('No speech detected yet. Please begin reading.');return}recError=e.error||'unknown';finish()};rec.onend=()=>{if(finishing){complete();return}if(!reading)return;if(++attempt>5){recError='recognition stopped repeatedly';finish();return}try{rec.start()}catch(e){recError=e.message;finish()}};try{rec.start()}catch(e){reading=false;controls(false);status('Could not start microphone: '+e.message);return}started=Date.now();clock(60);status('Recording for 60 seconds. Read aloud now.');timer=setInterval(()=>{let remaining=Math.max(0,60-Math.floor((Date.now()-started)/1000));clock(remaining);if(remaining===0)finish()},200)});
-$('stop').addEventListener('click',finish);
-$('quizSubmit').addEventListener('click',()=>{let id=learner();if(!id)return;let p=selected(),answers=[];for(let i=0;i<3;i++){let choice=document.querySelector('input[name="q'+i+'"]:checked');if(!choice){$('quizResult').textContent='Please answer all three questions.';return}answers.push(Number(choice.value))}let score=answers.reduce((sum,a,i)=>sum+(a===p.questions[i].answer?1:0),0);$('quizResult').textContent='Comprehension: '+score+'/3 ('+Math.round(score/3*100)+'%).';if(!record||record.learner!==id||record.passage!==p.id)record={learner:id,passage:p.id,grade:p.grade,seconds:'',referenceWords:'',recognizedWords:'',correctWords:'',accuracy:'',wcpm:'',transcript:'',practiceWords:[],comprehension:score};else record.comprehension=score;$('download').disabled=false;updateSubmit()});
-$('download').addEventListener('click',()=>{if(!record)return;let headers=['Learner ID','Passage ID','Grade','Seconds','Reference words','Recognized words','Estimated correct words','Estimated accuracy %','Estimated WCPM','Transcript','Comprehension / 3'];let values=[record.learner,record.passage,record.grade,record.seconds,record.referenceWords,record.recognizedWords,record.correctWords,record.accuracy,record.wcpm,record.transcript,record.comprehension];let csv=[headers,values].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reading-result-'+record.learner+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-
-// Google Form prefill for the current passage. This does not submit the form automatically.
-const FORM_BASE='https://docs.google.com/forms/d/e/1FAIpQLScoYhKGYJ63fz4-MhiaIzMRTwhF_tLiqHRYWF2o0FR15vKsaA/viewform';
-function updateSubmit(){
-  const p=selected();const id=$('learner').value.trim();
-  $('submitForm').disabled=!(record && record.passage===p.id && record.learner===id && record.seconds!=='' && record.comprehension!=='');
+// Requires passages.js in the same GitHub Pages folder.
+const DATA = typeof passages !== 'undefined' ? passages : [];
+const $ = id => document.getElementById(id);
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScoYhKGYJ63fz4-MhiaIzMRTwhF_tLiqHRYWF2o0FR15vKsaA/viewform';
+const TEACHER_ID = 'T001';
+const LIMIT = 60;
+let rec = null, timer = null, startedAt = 0, recording = false, stopping = false;
+let session = 0, lastFinalized = false, lastError = '', transcript = '';
+let active = null, readingResult = null, comprehensionResult = null;
+const formFields = {
+  learner: '1325841733', grade: '748925600', section: '794360022',
+  teacher: '821726387', passage: '390530132', seconds: '439493453',
+  accuracy: '1866442225', wcpm: '1264744738',
+  practice: '265139734', comprehension: '1898859974'
+};
+function status(message) { $('status').textContent = message; }
+function selected() { return DATA.find(p => p.id === $('selection').value); }
+function learnerId() { return $('learner').value.trim(); }
+function validLearner() {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(learnerId())) {
+    status('Enter a valid Learner ID using letters, numbers, hyphens or underscores.');
+    return false;
+  }
+  return true;
 }
-$('learner').addEventListener('input',updateSubmit);
-$('submitForm').addEventListener('click',()=>{
-  updateSubmit();if($('submitForm').disabled){status('Complete reading and comprehension with the same Learner ID first.');return;}
-  const section=prompt('Enter your section:');if(!section||!section.trim()){status('Section is required.');return;}
-  const params=new URLSearchParams({usp:'pp_url'});
-  const fields={
-    '1325841733':record.learner,
-    '748925600':String(record.grade),
-    '794360022':section.trim(),
-    '821726387':'T001',
-    '390530132':record.passage,
-    '439493453':String(record.seconds),
-    '1866442225':String(record.accuracy),
-    '1264744738':String(record.wcpm),
-    '265139734':(record.practiceWords||[]).join(', '),
-    '1898859974':String(record.comprehension)
+function sameIdentity(result) {
+  return !!(result && selected() && result.learner === learnerId() && result.passage === selected().id);
+}
+function refreshButtons() {
+  $('download').disabled = !(sameIdentity(readingResult) || sameIdentity(comprehensionResult));
+  $('submitForm').disabled = !(sameIdentity(readingResult) && sameIdentity(comprehensionResult));
+}
+function clock(remaining) {
+  remaining = Math.max(0, Math.min(LIMIT, remaining));
+  $('clock').textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
+  $('clock').classList.toggle('warning', remaining <= 10);
+}
+function controls(busy) {
+  $('start').disabled = busy || !DATA.length;
+  $('stop').disabled = !busy;
+  $('selection').disabled = busy;
+  $('learner').disabled = busy;
+}
+function showPassage() {
+  const p = selected();
+  readingResult = null;
+  comprehensionResult = null;
+  $('result').hidden = true;
+  $('quizResult').textContent = '';
+  $('pronunciation').hidden = true;
+  $('questions').replaceChildren();
+  if (!p) {
+    $('title').textContent = 'No passages available';
+    $('passage').textContent = 'Upload passages.js beside index.html.';
+    status('Could not load the reading passages.');
+    refreshButtons();
+    return;
+  }
+  $('title').textContent = p.title + ' (' + p.level + ')';
+  $('passage').textContent = p.text;
+  p.questions.forEach((q, i) => {
+    const field = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = q.level + ' | Question ' + (i + 1);
+    field.appendChild(legend);
+    const text = document.createElement('p');
+    text.textContent = q.question;
+    field.appendChild(text);
+    q.choices.forEach((choice, j) => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'q' + i;
+      radio.value = String(j);
+      label.append(radio, document.createTextNode(' ' + 'ABCD'[j] + '. ' + choice));
+      field.appendChild(label);
+    });
+    $('questions').appendChild(field);
+  });
+  clock(LIMIT);
+  status('Ready to read.');
+  refreshButtons();
+}
+function normalize(text) {
+  return String(text || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+// LCS alignment prevents repeated words being counted out of order.
+function align(reference, spoken) {
+  const m = reference.length, n = spoken.length;
+  const dp = Array.from({length: m + 1}, () => new Uint16Array(n + 1));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = reference[i] === spoken[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const matched = new Set();
+  let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (reference[i] === spoken[j]) { matched.add(i); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return {correct: matched.size, review: reference.filter((_, k) => !matched.has(k))};
+}
+function speak(text, rate = 0.85) {
+  if (!('speechSynthesis' in window)) { status('Text-to-speech is unavailable in this browser.'); return; }
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = 'en-US'; voice.rate = rate;
+  speechSynthesis.speak(voice);
+}
+function showPractice(words) {
+  $('practiceWords').replaceChildren();
+  if (!words.length) { $('practiceWords').textContent = 'All reference words matched the transcript.'; }
+  else words.forEach(word => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'word-button';
+    button.textContent = '🔊 ' + word;
+    button.addEventListener('click', () => speak(word, 0.75));
+    $('practiceWords').appendChild(button);
+  });
+  $('pronunciation').hidden = false;
+}
+function clearTimer() { if (timer !== null) clearInterval(timer); timer = null; }
+function finishReading() {
+  if (!recording || stopping) return;
+  stopping = true;
+  clearTimer();
+  $('stop').disabled = true;
+  status('Finishing speech recognition...');
+  try { rec.stop(); } catch (_) { finalizeReading(session); }
+  const currentSession = session;
+  setTimeout(() => finalizeReading(currentSession), 2200);
+}
+function finalizeReading(whichSession) {
+  if (whichSession !== session || lastFinalized || !stopping) return;
+  lastFinalized = true;
+  recording = false;
+  stopping = false;
+  clearTimer();
+  controls(false);
+  const duration = Math.max(1, Math.min(LIMIT, Math.round((Date.now() - startedAt) / 1000)));
+  if (lastError) { status('Microphone/recognition error: ' + lastError + '. No reading score saved.'); return; }
+  if (!transcript.trim()) { status('No speech was recognized. No reading score saved.'); return; }
+  const reference = normalize(active.passage.text);
+  const spoken = normalize(transcript);
+  const feedback = align(reference, spoken);
+  const accuracy = Math.round(feedback.correct / reference.length * 1000) / 10;
+  const wcpm = Math.round(feedback.correct * 60 / duration * 10) / 10;
+  readingResult = {
+    learner: active.learner, passage: active.passage.id, grade: active.passage.grade,
+    seconds: duration, referenceWords: reference.length, recognizedWords: spoken.length,
+    correctWords: feedback.correct, accuracy, wcpm,
+    transcript: transcript.trim(), practiceWords: feedback.review
   };
-  Object.entries(fields).forEach(([key,value])=>params.set('entry.'+key,value));
-  window.location.assign(FORM_BASE+'?'+params.toString());
+  $('result').hidden = false;
+  $('result').textContent = 'Estimated accuracy: ' + accuracy + '%\nEstimated correct words: ' + feedback.correct +
+    '\nEstimated WCPM: ' + wcpm + '\nReading duration: ' + duration + ' seconds\nWords to review: ' + feedback.review.length;
+  showPractice(feedback.review);
+  refreshButtons();
+  status('Reading complete. Answer the three comprehension questions.');
+}
+function startReading() {
+  if (!validLearner()) return;
+  if (!SpeechRecognitionAPI) { status('Speech recognition is unavailable in this browser.'); return; }
+  if (recording) return;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  session++;
+  const currentSession = session;
+  active = {learner: learnerId(), passage: selected()};
+  transcript = ''; lastError = ''; lastFinalized = false;
+  readingResult = null;
+  $('result').hidden = true; $('pronunciation').hidden = true;
+  recording = true; stopping = false;
+  controls(true); refreshButtons();
+  status('Requesting microphone access...');
+  rec = new SpeechRecognitionAPI();
+  rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+  let restarts = 0;
+  rec.onresult = event => {
+    if (currentSession !== session) return;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) transcript += event.results[i][0].transcript + ' ';
+    }
+  };
+  rec.onerror = event => {
+    if (currentSession !== session) return;
+    if (stopping && event.error === 'aborted') return;
+    if (event.error === 'no-speech') { status('No speech detected yet. Begin reading aloud.'); return; }
+    lastError = event.error || 'unknown'; finishReading();
+  };
+  rec.onend = () => {
+    if (currentSession !== session) return;
+    if (stopping) { finalizeReading(currentSession); return; }
+    if (!recording) return;
+    if (restarts++ >= 8) { lastError = 'recognition stopped repeatedly'; finishReading(); return; }
+    try { rec.start(); } catch (error) { lastError = error.message; finishReading(); }
+  };
+  rec.onstart = () => {
+    if (currentSession !== session || startedAt) return;
+  };
+  try { rec.start(); }
+  catch (error) { lastError = error.message; recording = false; controls(false); status('Cannot start microphone: ' + lastError); return; }
+  startedAt = Date.now();
+  clock(LIMIT);
+  status('Recording for 60 seconds. Read aloud now.');
+  timer = setInterval(() => {
+    const remaining = Math.max(0, LIMIT - Math.floor((Date.now() - startedAt) / 1000));
+    clock(remaining);
+    if (remaining === 0) finishReading();
+  }, 200);
+}
+function scoreComprehension() {
+  if (!validLearner()) return;
+  const p = selected();
+  const answers = [];
+  for (let i = 0; i < 3; i++) {
+    const choice = document.querySelector('input[name="q' + i + '"]:checked');
+    if (!choice) { $('quizResult').textContent = 'Please answer all three questions.'; return; }
+    answers.push(Number(choice.value));
+  }
+  const score = answers.reduce((total, answer, i) => total + (answer === p.questions[i].answer ? 1 : 0), 0);
+  comprehensionResult = {learner: learnerId(), passage: p.id, grade: p.grade, score};
+  $('quizResult').textContent = 'Comprehension: ' + score + '/3 (' + Math.round(score / 3 * 100) + '%).';
+  refreshButtons();
+}
+function csvCell(value) {
+  let s = String(value ?? '');
+  // Prevent spreadsheet formula execution on imported text.
+  if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function downloadResults() {
+  if (!validLearner()) return;
+  const r = sameIdentity(readingResult) ? readingResult : null;
+  const c = sameIdentity(comprehensionResult) ? comprehensionResult : null;
+  const p = selected();
+  const headers = ['Learner ID','Grade','Passage ID','Difficulty','Reading seconds','Reference words','Recognized words','Estimated correct words','Estimated accuracy %','Estimated WCPM','Words to review','Comprehension / 3','Transcript'];
+  const values = [learnerId(),p.grade,p.id,p.level,r?.seconds ?? '',r?.referenceWords ?? '',r?.recognizedWords ?? '',r?.correctWords ?? '',r?.accuracy ?? '',r?.wcpm ?? '',r?.practiceWords.join('; ') ?? '',c?.score ?? '',r?.transcript ?? ''];
+  const csv = [headers, values].map(row => row.map(csvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'reading-result-' + learnerId() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function submitToForm() {
+  if (!validLearner() || !sameIdentity(readingResult) || !sameIdentity(comprehensionResult)) {
+    status('Complete reading and comprehension with the same Learner ID first.'); return;
+  }
+  const section = prompt('Enter your section:');
+  if (!section || !section.trim()) { status('Section is required.'); return; }
+  const r = readingResult, c = comprehensionResult;
+  const values = {
+    learner: r.learner, grade: String(r.grade), section: section.trim(), teacher: TEACHER_ID,
+    passage: r.passage, seconds: String(r.seconds), accuracy: String(r.accuracy),
+    wcpm: String(r.wcpm), practice: r.practiceWords.join(', '), comprehension: String(c.score)
+  };
+  const params = new URLSearchParams({usp:'pp_url'});
+  Object.entries(values).forEach(([key,value]) => params.set('entry.' + formFields[key], value));
+  window.location.assign(FORM_URL + '?' + params.toString());
+}
+DATA.forEach(p => {
+  const option = document.createElement('option');
+  option.value = p.id;
+  option.textContent = 'Grade ' + p.grade + ' | ' + p.level + ' | ' + p.title;
+  $('selection').appendChild(option);
 });
+$('selection').addEventListener('change', showPassage);
+$('learner').addEventListener('input', refreshButtons);
+$('start').addEventListener('click', startReading);
+$('stop').addEventListener('click', finishReading);
+$('quizSubmit').addEventListener('click', scoreComprehension);
+$('download').addEventListener('click', downloadResults);
+$('submitForm').addEventListener('click', submitToForm);
+$('listen').addEventListener('click', () => { if (!recording && selected()) speak(selected().text); });
+showPassage();
+controls(false);
 </script></body></html>
