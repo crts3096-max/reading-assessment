@@ -266,6 +266,9 @@ Easy, Average, and Difficult.
 <button type="button" id="downloadBtn" disabled>
   📥 Download Reading Results
 </button>
+  <button type="button" id="submitGoogleFormBtn">
+  📤 Submit Assessment to Teacher
+</button>
 
 <p class="note">
 Reading accuracy, WCPM, and word matching are estimates
@@ -1177,7 +1180,142 @@ $("downloadBtn").addEventListener(
 // =====================================================
 
 showPassage();
+// =====================================================
+// GOOGLE FORM RESULTS SUBMISSION
+// =====================================================
 
+function submitToGoogleForm() {
+
+  // Check learner ID.
+  if (!validLearner()) {
+    return;
+  }
+
+  // Require a completed reading assessment.
+  if (!readingResult) {
+    alert(
+      "Please complete the oral reading assessment first."
+    );
+    return;
+  }
+
+  // Require comprehension results.
+  if (comprehensionScore === null) {
+    alert(
+      "Please answer the comprehension questions first."
+    );
+    return;
+  }
+
+  const learnerId =
+    document.getElementById("learner").value.trim();
+
+  const passage = currentPassage();
+
+  // Ensure the results belong to the current learner and passage.
+  if (
+    typeof assessmentLearner !== "undefined" &&
+    assessmentLearner !== learnerId
+  ) {
+    alert("Please complete your own reading assessment.");
+    return;
+  }
+
+  if (
+    typeof assessmentPassage !== "undefined" &&
+    assessmentPassage !== passage
+  ) {
+    alert("Please complete the selected reading passage.");
+    return;
+  }
+
+  // Ask for the learner's section.
+  const section = prompt(
+    "Enter your section:"
+  );
+
+  if (!section || !section.trim()) {
+    alert("Section is required.");
+    return;
+  }
+
+  // Your Google Form.
+  const formUrl =
+    "https://docs.google.com/forms/d/e/" +
+    "1FAIpQLScoYhKGYJ63fz4-MhiaIzMRTwhF_tLiqHRYWF2o0FR15vKsaA/" +
+    "viewform";
+
+  // Create the prefilled form link.
+  const params = new URLSearchParams();
+
+  params.set("usp", "pp_url");
+
+  params.set(
+    "entry.1325841733",
+    learnerId
+  );
+
+  params.set(
+    "entry.748925600",
+    passage.grade
+  );
+
+  params.set(
+    "entry.794360022",
+    section.trim()
+  );
+
+  params.set(
+    "entry.821726387",
+    "T001"
+  );
+
+  params.set(
+    "entry.390530132",
+    passage.grade === 7 ? "G7-01" : "G8-01"
+  );
+
+  params.set(
+    "entry.439493453",
+    readingResult.duration
+  );
+
+  params.set(
+    "entry.1866442225",
+    readingResult.accuracy
+  );
+
+  params.set(
+    "entry.1264744738",
+    readingResult.wcpm
+  );
+
+  params.set(
+    "entry.265139734",
+    Array.isArray(readingResult.practiceWords)
+      ? readingResult.practiceWords.join(", ")
+      : ""
+  );
+
+  params.set(
+    "entry.1898859974",
+    comprehensionScore
+  );
+
+  const finalUrl =
+    formUrl + "?" + params.toString();
+
+  // Open the prefilled Google Form.
+  window.open(finalUrl, "_blank");
+}
+
+// Connect the button to the function.
+document
+  .getElementById("submitGoogleFormBtn")
+  .addEventListener(
+    "click",
+    submitToGoogleForm
+  );
 </script>
 
 </body>
