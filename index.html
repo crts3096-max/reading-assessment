@@ -1,297 +1,317 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automated Oral Reading Assessment</title>
 
-<title>Automated Oral Reading Assessment</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #eef5fa;
+      color: #17324d;
+      line-height: 1.5;
+    }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #eef5fa;
-  margin: 0;
-  padding: 20px;
-  color: #17324d;
-}
+    .container {
+      max-width: 850px;
+      margin: auto;
+      padding: 25px;
+      background: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
 
-.container {
-  max-width: 850px;
-  margin: auto;
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #0001;
-}
+    h1, h2, h3 {
+      color: #17365d;
+    }
 
-h1, h2 {
-  color: #17365d;
-}
+    h1 {
+      margin-top: 0;
+    }
 
-input[type="text"], select {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0 15px;
-  border: 1px solid #aaa;
-  border-radius: 8px;
-  font-size: 16px;
-}
+    label {
+      display: block;
+      margin-top: 12px;
+    }
 
-button {
-  padding: 12px 18px;
-  margin: 8px 5px 8px 0;
-  background: #0873b9;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 15px;
+      border: 1px solid #a9b7c5;
+      border-radius: 8px;
+      font-size: 16px;
+    }
 
-button:disabled {
-  background: #a6b9c6;
-  cursor: not-allowed;
-}
+    button {
+      padding: 12px 18px;
+      margin: 8px 5px 8px 0;
+      border: none;
+      border-radius: 8px;
+      background: #0873b9;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid orange;
-  outline-offset: 2px;
-}
+    button:hover:not(:disabled) {
+      background: #075d95;
+    }
 
-.passage {
-  background: #f1f8fc;
-  padding: 20px;
-  border-left: 5px solid #0873b9;
-  font-size: 19px;
-  line-height: 1.8;
-}
+    button:disabled {
+      background: #a6b9c6;
+      cursor: not-allowed;
+    }
 
-.timer {
-  text-align: center;
-  font-size: 52px;
-  font-weight: bold;
-  color: #078298;
-}
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #e5a938;
+      outline-offset: 2px;
+    }
 
-.timer.warning {
-  color: #c0392b;
-}
+    .passage {
+      padding: 20px;
+      background: #f1f8fc;
+      border-left: 5px solid #0873b9;
+      font-size: 19px;
+      line-height: 1.8;
+    }
 
-.question {
-  background: #f7f9fc;
-  padding: 15px;
-  margin: 15px 0;
-  border-radius: 10px;
-}
+    .timer {
+      text-align: center;
+      font-size: 52px;
+      font-weight: bold;
+      color: #078298;
+    }
 
-.question label {
-  display: block;
-  margin: 10px 0;
-}
+    .timer.warning {
+      color: #c0392b;
+    }
 
-.result {
-  background: #e8f6ed;
-  padding: 18px;
-  border-radius: 10px;
-  margin-top: 15px;
-  white-space: pre-line;
-}
+    .question {
+      margin: 15px 0;
+      padding: 15px;
+      background: #f7f9fc;
+      border-radius: 10px;
+    }
 
-.result[hidden] {
-  display: none;
-}
+    .question label {
+      margin: 10px 0;
+    }
 
-.word-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
+    .result {
+      margin-top: 15px;
+      padding: 18px;
+      background: #e8f6ed;
+      border-radius: 10px;
+      white-space: pre-line;
+    }
 
-.word-button {
-  background: #fff4dc;
-  color: #754600;
-  border: 1px solid #e5c887;
-  padding: 8px 12px;
-  font-size: 15px;
-}
+    [hidden] {
+      display: none !important;
+    }
 
-.word-button:hover {
-  background: #ffe5aa;
-}
+    .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
-.correct-word {
-  background: #d8f2df;
-  color: #145b2c;
-  border: 1px solid #a4d9b2;
-  border-radius: 6px;
-  padding: 5px 9px;
-}
+    .correct-word {
+      padding: 6px 10px;
+      background: #d8f2df;
+      color: #145b2c;
+      border: 1px solid #a4d9b2;
+      border-radius: 6px;
+    }
 
-.practice-word {
-  background: #fff0d6;
-  color: #875100;
-  border: 1px solid #e5c887;
-  border-radius: 6px;
-  padding: 5px 9px;
-}
+    .word-button {
+      padding: 8px 12px;
+      background: #fff4dc;
+      color: #754600;
+      border: 1px solid #e5c887;
+      font-size: 15px;
+    }
 
-#status {
-  color: #245c80;
-  font-weight: 500;
-}
+    .word-button:hover:not(:disabled) {
+      background: #ffe5aa;
+    }
 
-.note {
-  color: #526779;
-  font-size: 14px;
-}
+    #status {
+      color: #245c80;
+      font-weight: 500;
+    }
 
-@media(max-width: 500px) {
-  body {
-    padding: 10px;
-  }
+    .note {
+      color: #526779;
+      font-size: 14px;
+    }
 
-  .container {
-    padding: 15px;
-  }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-  h1 {
-    font-size: 24px;
-  }
+    @media (max-width: 500px) {
+      body {
+        padding: 10px;
+      }
 
-  .timer {
-    font-size: 44px;
-  }
-}
-</style>
+      .container {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .timer {
+        font-size: 44px;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 
 <body>
+<main class="container">
 
-<div class="container">
+  <h1>📖 Automated Oral Reading Assessment</h1>
+  <p><strong>English Reading Assessment</strong></p>
 
-<h1>📖 Automated Oral Reading Assessment</h1>
+  <label for="learner">Learner ID:</label>
+  <input
+    type="text"
+    id="learner"
+    maxlength="40"
+    placeholder="Enter Learner ID"
+    autocomplete="off"
+  >
 
-<p><strong>Grade 7 and Grade 8 English</strong></p>
+  <label for="passageSelect">Select Reading Passage:</label>
+  <select id="passageSelect"></select>
 
-<label for="learner">Learner ID:</label>
+  <h2 id="passageTitle"></h2>
+  <div class="passage" id="passageText"></div>
 
-<input
-  type="text"
-  id="learner"
-  maxlength="40"
-  placeholder="Enter Learner ID"
->
+  <button type="button" id="listenPassageBtn">
+    🔊 Listen to Correct Reading
+  </button>
 
-<label for="passageSelect">Select Reading Passage:</label>
+  <hr>
 
-<select id="passageSelect">
-  <option value="0">Grade 7 - The School Garden</option>
-  <option value="1">Grade 8 - Keeping Rivers Clean</option>
-</select>
+  <h2>⏱️ One-Minute Reading Timer</h2>
+  <div class="timer" id="timer" role="timer">01:00</div>
 
-<h2 id="passageTitle"></h2>
+  <div class="actions">
+    <button type="button" id="startBtn">
+      🎤 Start Reading
+    </button>
 
-<div class="passage" id="passageText"></div>
+    <button type="button" id="stopBtn" disabled>
+      ■ Finish Early
+    </button>
+  </div>
 
-<button type="button" id="listenPassageBtn">
-  🔊 Listen to Correct Reading
-</button>
-
-<hr>
-
-<h2>⏱️ One-Minute Reading Timer</h2>
-
-<div class="timer" id="timer">01:00</div>
-
-<button type="button" id="startBtn">
-  🎤 Start Reading
-</button>
-
-<button type="button" id="stopBtn" disabled>
-  ■ Finish Early
-</button>
-
-<p id="status" role="status" aria-live="polite">
-  Ready to read.
-</p>
-
-<div id="readingResult" class="result" hidden></div>
-
-<section id="pronunciationSection" hidden>
-
-  <h2>🗣️ Pronunciation Practice</h2>
-
-  <h3>✅ Words Recognized Correctly</h3>
-
-  <div id="correctWords" class="word-list"></div>
-
-  <h3>🔊 Words to Practice</h3>
-
-  <p class="note">
-    Click a word to hear its pronunciation.
-    These words were not matched confidently with the passage.
+  <p id="status" role="status" aria-live="polite">
+    Ready to read.
   </p>
 
-  <div id="practiceWords" class="word-list"></div>
+  <div id="readingResult" class="result" hidden></div>
 
-</section>
+  <section id="pronunciationSection" hidden>
+    <h2>🗣️ Pronunciation Practice</h2>
 
-<hr>
+    <h3>✅ Words Matched in the Transcript</h3>
+    <div id="correctWords" class="word-list"></div>
 
-<h2>📝 Reading Comprehension</h2>
+    <h3>🔊 Words to Review</h3>
+    <p class="note">
+      Click a word to hear its pronunciation.
+      Unmatched words are not necessarily mispronounced.
+    </p>
 
-<p>
-Answer the three questions below:
-Easy, Average, and Difficult.
-</p>
+    <div id="practiceWords" class="word-list"></div>
+  </section>
 
-<div id="questions"></div>
+  <hr>
 
-<button type="button" id="submitAnswersBtn">
-  Submit Answers
-</button>
+  <h2>📝 Reading Comprehension</h2>
+  <p>Answer the Easy, Average, and Difficult questions.</p>
 
-<div id="comprehensionResult" class="result" hidden></div>
+  <div id="questions"></div>
 
-<hr>
+  <button type="button" id="submitAnswersBtn">
+    Submit Answers
+  </button>
 
-<button type="button" id="downloadBtn" disabled>
-  📥 Download Reading Results
-</button>
-  <button type="button" id="submitGoogleFormBtn">
-  📤 Submit Assessment to Teacher
-</button>
+  <div id="comprehensionResult" class="result" hidden></div>
 
-<p class="note">
-Reading accuracy, WCPM, and word matching are estimates
-based on browser speech recognition. They are not verified
-phonetic pronunciation scores.
-</p>
+  <hr>
 
-<p class="note">
-Results can be downloaded as CSV files.
-Automatic Google Sheets recording is not yet connected.
-</p>
+  <div class="actions">
+    <button type="button" id="downloadBtn" disabled>
+      📥 Download Reading Results
+    </button>
 
-</div>
+    <button type="button" id="submitGoogleFormBtn" disabled>
+      📤 Submit Assessment to Teacher
+    </button>
+  </div>
+
+  <p class="note">
+    Reading accuracy and WCPM are estimates based on browser
+    speech recognition. They are not verified pronunciation scores.
+  </p>
+
+  <p class="note">
+    To submit results, the website opens a prefilled Google Form.
+    Learners must review the information and click Submit.
+  </p>
+
+</main>
 
 <script>
 "use strict";
 
 // =====================================================
-// 1. READING PASSAGES AND QUESTIONS
+// 1. CONFIGURATION
+// =====================================================
+
+const READING_LIMIT = 60;
+const TEACHER_ID = "T001";
+
+const GOOGLE_FORM_URL =
+  "https://docs.google.com/forms/d/e/" +
+  "1FAIpQLScoYhKGYJ63fz4-MhiaIzMRTwhF_tLiqHRYWF2o0FR15vKsaA/" +
+  "viewform";
+
+const $ = id => document.getElementById(id);
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+// =====================================================
+// 2. PASSAGES AND COMPREHENSION QUESTIONS
 // =====================================================
 
 const passages = [
   {
+    id: "G7-01",
     grade: 7,
     title: "The School Garden",
 
@@ -305,12 +325,7 @@ const passages = [
       {
         level: "Easy",
         question: "What does the class grow?",
-        choices: [
-          "Vegetables",
-          "Clothes",
-          "Toys",
-          "Books"
-        ],
+        choices: ["Vegetables", "Clothes", "Toys", "Books"],
         answer: 0
       },
       {
@@ -339,6 +354,7 @@ const passages = [
   },
 
   {
+    id: "G8-01",
     grade: 8,
     title: "Keeping Rivers Clean",
 
@@ -387,16 +403,8 @@ const passages = [
 ];
 
 // =====================================================
-// 2. SYSTEM VARIABLES
+// 3. APPLICATION STATE
 // =====================================================
-
-const $ = id => document.getElementById(id);
-
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
-
-const READING_LIMIT = 60;
 
 let recognition = null;
 let countdown = null;
@@ -406,47 +414,49 @@ let finishing = false;
 let completed = false;
 
 let startedAt = 0;
-let seconds = 60;
+let seconds = READING_LIMIT;
 
 let transcript = "";
 let recognitionError = "";
-
 let restartCount = 0;
-
-let readingResult = null;
-let comprehensionScore = null;
 
 let activePassage = null;
 let activeLearner = "";
 
-let assessmentPassage = null;
-let assessmentLearner = "";
+let readingResult = null;
+let comprehensionScore = null;
+
+let readingIdentity = null;
+let comprehensionIdentity = null;
 
 // =====================================================
-// 3. GENERAL HELPERS
+// 4. GENERAL HELPERS
 // =====================================================
 
 function currentPassage() {
-  return passages[Number($("passageSelect").value)];
+  return passages.find(
+    passage => passage.id === $("passageSelect").value
+  );
 }
 
-function setStatus(message) {
-  $("status").textContent = message;
+function learnerId() {
+  return $("learner").value.trim();
 }
 
 function validLearner() {
-  const id = $("learner").value.trim();
-
-  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(learnerId())) {
     alert(
-      "Please enter a valid Learner ID using " +
-      "letters, numbers, hyphens, or underscores."
+      "Enter a valid Learner ID using letters, numbers, " +
+      "hyphens, or underscores."
     );
-
     return false;
   }
 
   return true;
+}
+
+function setStatus(message) {
+  $("status").textContent = message;
 }
 
 function updateTimer() {
@@ -454,8 +464,7 @@ function updateTimer() {
   const remaining = seconds % 60;
 
   $("timer").textContent =
-    String(minutes).padStart(2, "0") +
-    ":" +
+    String(minutes).padStart(2, "0") + ":" +
     String(remaining).padStart(2, "0");
 
   $("timer").classList.toggle(
@@ -471,8 +480,32 @@ function setReadingControls(isReading) {
   $("learner").disabled = isReading;
 }
 
+function clearCountdown() {
+  if (countdown !== null) {
+    clearInterval(countdown);
+    countdown = null;
+  }
+}
+
+function sameIdentity(identity) {
+  return identity &&
+    identity.learnerId === learnerId() &&
+    identity.passageId === currentPassage().id;
+}
+
+function updateResultButtons() {
+  $("downloadBtn").disabled =
+    !readingResult && comprehensionScore === null;
+
+  $("submitGoogleFormBtn").disabled =
+    !readingResult ||
+    comprehensionScore === null ||
+    !sameIdentity(readingIdentity) ||
+    !sameIdentity(comprehensionIdentity);
+}
+
 // =====================================================
-// 4. DISPLAY READING PASSAGE
+// 5. DISPLAY PASSAGES
 // =====================================================
 
 function showPassage() {
@@ -484,18 +517,17 @@ function showPassage() {
   const container = $("questions");
   container.replaceChildren();
 
-  passage.questions.forEach((q, index) => {
+  passage.questions.forEach((question, index) => {
     const box = document.createElement("div");
     box.className = "question";
 
     const heading = document.createElement("h3");
-
     heading.textContent =
-      `${index + 1}. ${q.level}: ${q.question}`;
+      `${index + 1}. ${question.level}: ${question.question}`;
 
     box.appendChild(heading);
 
-    q.choices.forEach((choice, choiceIndex) => {
+    question.choices.forEach((choice, choiceIndex) => {
       const label = document.createElement("label");
       const radio = document.createElement("input");
 
@@ -505,13 +537,9 @@ function showPassage() {
       radio.style.width = "auto";
 
       label.appendChild(radio);
-
       label.appendChild(
         document.createTextNode(
-          " " +
-          "ABCD"[choiceIndex] +
-          ". " +
-          choice
+          " " + "ABCD"[choiceIndex] + ". " + choice
         )
       );
 
@@ -523,28 +551,27 @@ function showPassage() {
 
   readingResult = null;
   comprehensionScore = null;
+  readingIdentity = null;
+  comprehensionIdentity = null;
 
   $("readingResult").hidden = true;
   $("comprehensionResult").hidden = true;
   $("pronunciationSection").hidden = true;
 
-  $("downloadBtn").disabled = true;
-
   seconds = READING_LIMIT;
   updateTimer();
+  updateResultButtons();
 
   setStatus("Ready to read.");
 }
 
 // =====================================================
-// 5. TEXT TO SPEECH
+// 6. TEXT-TO-SPEECH
 // =====================================================
 
 function speakText(text, rate = 0.85) {
   if (!("speechSynthesis" in window)) {
-    alert(
-      "Text-to-speech is not supported in this browser."
-    );
+    alert("Text-to-speech is unavailable in this browser.");
     return;
   }
 
@@ -555,12 +582,12 @@ function speakText(text, rate = 0.85) {
   speech.lang = "en-US";
   speech.rate = rate;
   speech.pitch = 1;
-  speech.volume = 1;
 
   window.speechSynthesis.speak(speech);
 }
 
-function listenToCorrectPronunciation() {
+function listenToCorrectReading() {
+  if (reading) return;
   speakText(currentPassage().text);
 }
 
@@ -569,7 +596,7 @@ function pronounceWord(word) {
 }
 
 // =====================================================
-// 6. NORMALIZE WORDS
+// 7. WORD ALIGNMENT
 // =====================================================
 
 function normalize(text) {
@@ -580,13 +607,6 @@ function normalize(text) {
     .split(/\s+/)
     .filter(Boolean);
 }
-
-// =====================================================
-// 7. ALIGN REFERENCE AND RECOGNIZED WORDS
-// =====================================================
-
-// Longest Common Subsequence word alignment.
-// This provides a consistent word-match estimate.
 
 function alignWords(reference, spoken) {
   const m = reference.length;
@@ -599,56 +619,42 @@ function alignWords(reference, spoken) {
 
   for (let i = m - 1; i >= 0; i--) {
     for (let j = n - 1; j >= 0; j--) {
-      if (reference[i] === spoken[j]) {
-        dp[i][j] = dp[i + 1][j + 1] + 1;
-      } else {
-        dp[i][j] = Math.max(
-          dp[i + 1][j],
-          dp[i][j + 1]
-        );
-      }
+      dp[i][j] = reference[i] === spoken[j]
+        ? dp[i + 1][j + 1] + 1
+        : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
 
-  const matchedIndices = new Set();
+  const matched = new Set();
 
   let i = 0;
   let j = 0;
 
   while (i < m && j < n) {
     if (reference[i] === spoken[j]) {
-      matchedIndices.add(i);
+      matched.add(i);
       i++;
       j++;
-    } else if (
-      dp[i + 1][j] >= dp[i][j + 1]
-    ) {
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
       i++;
     } else {
       j++;
     }
   }
 
-  const recognized = [];
-  const review = [];
-
-  reference.forEach((word, index) => {
-    if (matchedIndices.has(index)) {
-      recognized.push(word);
-    } else {
-      review.push(word);
-    }
-  });
-
   return {
-    recognized,
-    review,
-    correct: matchedIndices.size
+    correct: matched.size,
+    recognized: reference.filter(
+      (_, index) => matched.has(index)
+    ),
+    review: reference.filter(
+      (_, index) => !matched.has(index)
+    )
   };
 }
 
 // =====================================================
-// 8. DISPLAY PRONUNCIATION PRACTICE
+// 8. PRONUNCIATION PRACTICE DISPLAY
 // =====================================================
 
 function displayPronunciationFeedback(feedback) {
@@ -660,10 +666,8 @@ function displayPronunciationFeedback(feedback) {
 
   feedback.recognized.forEach(word => {
     const span = document.createElement("span");
-
     span.className = "correct-word";
     span.textContent = word;
-
     correctContainer.appendChild(span);
   });
 
@@ -672,12 +676,7 @@ function displayPronunciationFeedback(feedback) {
 
     button.type = "button";
     button.className = "word-button";
-
     button.textContent = "🔊 " + word;
-    button.setAttribute(
-      "aria-label",
-      "Listen to " + word
-    );
 
     button.addEventListener("click", () => {
       pronounceWord(word);
@@ -686,12 +685,12 @@ function displayPronunciationFeedback(feedback) {
     practiceContainer.appendChild(button);
   });
 
-  if (feedback.recognized.length === 0) {
+  if (!feedback.recognized.length) {
     correctContainer.textContent =
       "No matching words were identified.";
   }
 
-  if (feedback.review.length === 0) {
+  if (!feedback.review.length) {
     practiceContainer.textContent =
       "All reference words were matched.";
   }
@@ -700,30 +699,27 @@ function displayPronunciationFeedback(feedback) {
 }
 
 // =====================================================
-// 9. START ORAL READING
+// 9. START READING
 // =====================================================
 
 function startReading() {
-  if (!validLearner()) return;
+  if (!validLearner() || reading) return;
 
   if (!SpeechRecognition) {
     alert(
-      "Speech recognition is not supported. " +
-      "Try Google Chrome on a compatible device."
+      "Speech recognition is unavailable. " +
+      "Try Chrome on a compatible device."
     );
     return;
   }
 
-  if (reading) return;
-
   window.speechSynthesis?.cancel();
 
   activePassage = currentPassage();
-  activeLearner = $("learner").value.trim();
+  activeLearner = learnerId();
 
   transcript = "";
   recognitionError = "";
-
   restartCount = 0;
 
   reading = true;
@@ -731,16 +727,16 @@ function startReading() {
   completed = false;
 
   readingResult = null;
+  readingIdentity = null;
 
   seconds = READING_LIMIT;
   updateTimer();
 
   $("readingResult").hidden = true;
   $("pronunciationSection").hidden = true;
-  $("downloadBtn").disabled =
-    comprehensionScore === null;
 
   setReadingControls(true);
+  updateResultButtons();
 
   setStatus("Requesting microphone access...");
 
@@ -750,44 +746,33 @@ function startReading() {
   recognition.continuous = true;
   recognition.interimResults = true;
 
-  recognition.onresult = function(event) {
+  recognition.onresult = event => {
     for (
       let i = event.resultIndex;
       i < event.results.length;
       i++
     ) {
       if (event.results[i].isFinal) {
-        transcript +=
-          event.results[i][0].transcript + " ";
+        transcript += event.results[i][0].transcript + " ";
       }
     }
   };
 
-  recognition.onerror = function(event) {
+  recognition.onerror = event => {
     const error = event.error || "unknown";
 
-    console.error(
-      "Speech recognition error:",
-      error
-    );
-
-    if (finishing && error === "aborted") {
-      return;
-    }
+    if (finishing && error === "aborted") return;
 
     if (error === "no-speech") {
-      setStatus(
-        "No speech detected yet. Please begin reading."
-      );
+      setStatus("No speech detected yet. Please begin reading.");
       return;
     }
 
     recognitionError = error;
-
     stopReading();
   };
 
-  recognition.onend = function() {
+  recognition.onend = () => {
     if (finishing) {
       finishAssessment();
       return;
@@ -803,9 +788,7 @@ function startReading() {
     restartCount++;
 
     if (restartCount > 5) {
-      recognitionError =
-        "Speech recognition stopped repeatedly.";
-
+      recognitionError = "Speech recognition stopped repeatedly.";
       stopReading();
       return;
     }
@@ -821,57 +804,39 @@ function startReading() {
   try {
     recognition.start();
   } catch (error) {
-    recognitionError = error.message;
-
     reading = false;
-    finishing = false;
-
     setReadingControls(false);
-
-    setStatus(
-      "Unable to start microphone: " +
-      error.message
-    );
-
+    setStatus("Unable to start microphone: " + error.message);
     return;
   }
 
   startedAt = Date.now();
-
-  setStatus(
-    "Recording started. Please read aloud."
-  );
+  setStatus("Recording started. Please read aloud.");
 
   countdown = setInterval(() => {
     seconds = Math.max(
       0,
       READING_LIMIT -
-      Math.floor(
-        (Date.now() - startedAt) / 1000
-      )
+      Math.floor((Date.now() - startedAt) / 1000)
     );
 
     updateTimer();
 
-    if (seconds === 0) {
-      stopReading();
-    }
+    if (seconds === 0) stopReading();
   }, 200);
 }
 
 // =====================================================
-// 10. STOP ORAL READING
+// 10. STOP READING
 // =====================================================
 
 function stopReading() {
   if (!reading || finishing) return;
 
   finishing = true;
-
-  clearInterval(countdown);
+  clearCountdown();
 
   $("stopBtn").disabled = true;
-
   setStatus("Finishing reading assessment...");
 
   try {
@@ -881,9 +846,7 @@ function stopReading() {
   }
 
   setTimeout(() => {
-    if (finishing && !completed) {
-      finishAssessment();
-    }
+    if (finishing && !completed) finishAssessment();
   }, 2000);
 }
 
@@ -898,64 +861,45 @@ function finishAssessment() {
   finishing = false;
   reading = false;
 
-  clearInterval(countdown);
-
+  clearCountdown();
   setReadingControls(false);
 
   if (recognitionError) {
     setStatus(
-      "Recording failed: " +
-      recognitionError +
+      "Recording failed: " + recognitionError +
       ". No reading score was recorded."
     );
-
     return;
   }
 
   if (!transcript.trim()) {
     setStatus(
-      "No speech was recognized. " +
-      "No reading score was recorded."
+      "No speech was recognized. No score was recorded."
     );
-
     return;
   }
 
-  const referenceWords = normalize(
-    activePassage.text
-  );
+  const reference = normalize(activePassage.text);
+  const spoken = normalize(transcript);
 
-  const spokenWords = normalize(transcript);
-
-  const feedback = alignWords(
-    referenceWords,
-    spokenWords
-  );
-
-  const correct = feedback.correct;
+  const feedback = alignWords(reference, spoken);
 
   const duration = Math.max(
     1,
     Math.min(
       READING_LIMIT,
-      Math.round(
-        (Date.now() - startedAt) / 1000
-      )
+      Math.round((Date.now() - startedAt) / 1000)
     )
   );
 
   const accuracy =
-    Math.round(
-      correct / referenceWords.length * 1000
-    ) / 10;
+    Math.round(feedback.correct / reference.length * 1000) / 10;
 
   const wcpm =
-    Math.round(
-      correct * 60 / duration * 10
-    ) / 10;
+    Math.round(feedback.correct * 60 / duration * 10) / 10;
 
   readingResult = {
-    correct,
+    correct: feedback.correct,
     accuracy,
     wcpm,
     duration,
@@ -964,66 +908,46 @@ function finishAssessment() {
     transcript: transcript.trim()
   };
 
-  assessmentPassage = activePassage;
-  assessmentLearner = activeLearner;
+  readingIdentity = {
+    learnerId: activeLearner,
+    passageId: activePassage.id
+  };
 
-  const resultBox = $("readingResult");
+  $("readingResult").hidden = false;
 
-  resultBox.hidden = false;
-
-  resultBox.textContent =
-    "Estimated Reading Accuracy: " +
-    accuracy + "%\n" +
-
-    "Estimated Correct Words: " +
-    correct + "\n" +
-
-    "Estimated WCPM: " +
-    wcpm + "\n" +
-
-    "Reading Duration: " +
-    duration + " seconds\n\n" +
-
-    "Words Matched: " +
-    feedback.recognized.length + "\n" +
-
-    "Words Needing Review: " +
-    feedback.review.length;
+  $("readingResult").textContent =
+    "Estimated Reading Accuracy: " + accuracy + "%\n" +
+    "Estimated Correct Words: " + feedback.correct + "\n" +
+    "Estimated WCPM: " + wcpm + "\n" +
+    "Reading Duration: " + duration + " seconds\n" +
+    "Words Matched: " + feedback.recognized.length + "\n" +
+    "Words Needing Review: " + feedback.review.length;
 
   displayPronunciationFeedback(feedback);
+  updateResultButtons();
 
   setStatus(
-    "Reading complete. Review the words " +
-    "and answer the comprehension questions."
+    "Reading complete. Review your words and answer the questions."
   );
-
-  $("downloadBtn").disabled = false;
 }
 
 // =====================================================
-// 12. CHECK COMPREHENSION
+// 12. COMPREHENSION SCORING
 // =====================================================
 
 function checkAnswers() {
   if (!validLearner()) return;
 
   const passage = currentPassage();
-
   let score = 0;
 
-  for (
-    let i = 0;
-    i < passage.questions.length;
-    i++
-  ) {
+  for (let i = 0; i < passage.questions.length; i++) {
     const selected = document.querySelector(
       'input[name="question' + i + '"]:checked'
     );
 
     if (!selected) {
-      alert(
-        "Please answer all three questions."
-      );
+      alert("Please answer all three questions.");
       return;
     }
 
@@ -1037,43 +961,42 @@ function checkAnswers() {
 
   comprehensionScore = score;
 
-  const result = $("comprehensionResult");
+  comprehensionIdentity = {
+    learnerId: learnerId(),
+    passageId: passage.id
+  };
 
-  result.hidden = false;
+  $("comprehensionResult").hidden = false;
 
-  result.textContent =
-    "Comprehension Score: " +
-    score + "/3\n" +
+  $("comprehensionResult").textContent =
+    "Comprehension Score: " + score + "/3\n" +
+    "Percentage: " + Math.round(score / 3 * 100) + "%";
 
-    "Percentage: " +
-    Math.round(score / 3 * 100) + "%";
-
-  $("downloadBtn").disabled = false;
+  updateResultButtons();
 }
 
 // =====================================================
-// 13. DOWNLOAD RESULTS AS CSV
+// 13. CSV EXPORT
 // =====================================================
 
 function downloadResults() {
   if (!validLearner()) return;
 
-  const id = $("learner").value.trim();
   const passage = currentPassage();
 
-  const matchingAssessment =
-    readingResult &&
-    assessmentPassage === passage &&
-    assessmentLearner === id;
-
-  const result = matchingAssessment
+  const result = sameIdentity(readingIdentity)
     ? readingResult
+    : null;
+
+  const score = sameIdentity(comprehensionIdentity)
+    ? comprehensionScore
     : null;
 
   const headings = [
     "Learner ID",
     "Grade",
-    "Passage",
+    "Passage ID",
+    "Passage Title",
     "Estimated Accuracy %",
     "Estimated Correct Words",
     "Estimated WCPM",
@@ -1085,36 +1008,24 @@ function downloadResults() {
   ];
 
   const values = [
-    id,
+    learnerId(),
     passage.grade,
+    passage.id,
     passage.title,
-
     result ? result.accuracy : "",
     result ? result.correct : "",
     result ? result.wcpm : "",
     result ? result.duration : "",
-
-    result
-      ? result.recognizedWords.join("; ")
-      : "",
-
-    result
-      ? result.practiceWords.join("; ")
-      : "",
-
-    comprehensionScore === null
-      ? ""
-      : comprehensionScore,
-
+    result ? result.recognizedWords.join("; ") : "",
+    result ? result.practiceWords.join("; ") : "",
+    score === null ? "" : score,
     result ? result.transcript : ""
   ];
 
   const csv = [headings, values]
     .map(row =>
       row.map(value =>
-        '"' +
-        String(value).replace(/"/g, '""') +
-        '"'
+        '"' + String(value).replace(/"/g, '""') + '"'
       ).join(",")
     )
     .join("\r\n");
@@ -1125,198 +1036,148 @@ function downloadResults() {
   );
 
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
 
   link.href = url;
-  link.download =
-    "reading-result-" + id + ".csv";
+  link.download = "reading-result-" + learnerId() + ".csv";
 
   document.body.appendChild(link);
   link.click();
   link.remove();
 
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // =====================================================
-// 14. BUTTON EVENTS
-// =====================================================
-
-$("passageSelect").addEventListener(
-  "change",
-  showPassage
-);
-
-$("startBtn").addEventListener(
-  "click",
-  startReading
-);
-
-$("stopBtn").addEventListener(
-  "click",
-  stopReading
-);
-
-$("listenPassageBtn").addEventListener(
-  "click",
-  listenToCorrectPronunciation
-);
-
-$("submitAnswersBtn").addEventListener(
-  "click",
-  checkAnswers
-);
-
-$("downloadBtn").addEventListener(
-  "click",
-  downloadResults
-);
-
-// =====================================================
-// 15. INITIALIZE WEBSITE
-// =====================================================
-
-showPassage();
-// =====================================================
-// GOOGLE FORM RESULTS SUBMISSION
+// 14. GOOGLE FORM SUBMISSION
 // =====================================================
 
 function submitToGoogleForm() {
+  if (!validLearner()) return;
 
-  // Check learner ID.
-  if (!validLearner()) {
-    return;
-  }
-
-  // Require a completed reading assessment.
-  if (!readingResult) {
+  if (
+    !readingResult ||
+    comprehensionScore === null ||
+    !sameIdentity(readingIdentity) ||
+    !sameIdentity(comprehensionIdentity)
+  ) {
     alert(
-      "Please complete the oral reading assessment first."
+      "Please complete both the oral reading assessment " +
+      "and comprehension questions first."
     );
     return;
   }
-
-  // Require comprehension results.
-  if (comprehensionScore === null) {
-    alert(
-      "Please answer the comprehension questions first."
-    );
-    return;
-  }
-
-  const learnerId =
-    document.getElementById("learner").value.trim();
 
   const passage = currentPassage();
 
-  // Ensure the results belong to the current learner and passage.
-  if (
-    typeof assessmentLearner !== "undefined" &&
-    assessmentLearner !== learnerId
-  ) {
-    alert("Please complete your own reading assessment.");
-    return;
-  }
-
-  if (
-    typeof assessmentPassage !== "undefined" &&
-    assessmentPassage !== passage
-  ) {
-    alert("Please complete the selected reading passage.");
-    return;
-  }
-
-  // Ask for the learner's section.
-  const section = prompt(
-    "Enter your section:"
-  );
+  const section = prompt("Enter your section:");
 
   if (!section || !section.trim()) {
     alert("Section is required.");
     return;
   }
 
-  // Your Google Form.
-  const formUrl =
-    "https://docs.google.com/forms/d/e/" +
-    "1FAIpQLScoYhKGYJ63fz4-MhiaIzMRTwhF_tLiqHRYWF2o0FR15vKsaA/" +
-    "viewform";
-
-  // Create the prefilled form link.
   const params = new URLSearchParams();
 
   params.set("usp", "pp_url");
 
-  params.set(
-    "entry.1325841733",
-    learnerId
-  );
-
-  params.set(
-    "entry.748925600",
-    passage.grade
-  );
-
-  params.set(
-    "entry.794360022",
-    section.trim()
-  );
-
-  params.set(
-    "entry.821726387",
-    "T001"
-  );
-
-  params.set(
-    "entry.390530132",
-    passage.grade === 7 ? "G7-01" : "G8-01"
-  );
+  params.set("entry.1325841733", learnerId());
+  params.set("entry.748925600", String(passage.grade));
+  params.set("entry.794360022", section.trim());
+  params.set("entry.821726387", TEACHER_ID);
+  params.set("entry.390530132", passage.id);
 
   params.set(
     "entry.439493453",
-    readingResult.duration
+    String(readingResult.duration)
   );
 
   params.set(
     "entry.1866442225",
-    readingResult.accuracy
+    String(readingResult.accuracy)
   );
 
   params.set(
     "entry.1264744738",
-    readingResult.wcpm
+    String(readingResult.wcpm)
   );
 
   params.set(
     "entry.265139734",
-    Array.isArray(readingResult.practiceWords)
-      ? readingResult.practiceWords.join(", ")
-      : ""
+    readingResult.practiceWords.join(", ")
   );
 
   params.set(
     "entry.1898859974",
-    comprehensionScore
+    String(comprehensionScore)
   );
 
   const finalUrl =
-    formUrl + "?" + params.toString();
+    GOOGLE_FORM_URL + "?" + params.toString();
 
-  // Open the prefilled Google Form.
-  window.open(finalUrl, "_blank");
+  // Open the prefilled form in the same tab.
+  window.location.href = finalUrl;
 }
 
-// Connect the button to the function.
-document
-  .getElementById("submitGoogleFormBtn")
-  .addEventListener(
+// =====================================================
+// 15. INITIALIZE WEBSITE
+// =====================================================
+
+function initialize() {
+  passages.forEach(passage => {
+    const option = document.createElement("option");
+
+    option.value = passage.id;
+    option.textContent =
+      `Grade ${passage.grade} - ${passage.title}`;
+
+    $("passageSelect").appendChild(option);
+  });
+
+  $("passageSelect").addEventListener(
+    "change",
+    showPassage
+  );
+
+  $("learner").addEventListener(
+    "input",
+    updateResultButtons
+  );
+
+  $("startBtn").addEventListener(
+    "click",
+    startReading
+  );
+
+  $("stopBtn").addEventListener(
+    "click",
+    stopReading
+  );
+
+  $("listenPassageBtn").addEventListener(
+    "click",
+    listenToCorrectReading
+  );
+
+  $("submitAnswersBtn").addEventListener(
+    "click",
+    checkAnswers
+  );
+
+  $("downloadBtn").addEventListener(
+    "click",
+    downloadResults
+  );
+
+  $("submitGoogleFormBtn").addEventListener(
     "click",
     submitToGoogleForm
   );
-</script>
 
+  showPassage();
+}
+
+initialize();
+</script>
 </body>
 </html>
